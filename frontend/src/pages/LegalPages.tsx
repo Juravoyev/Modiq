@@ -56,13 +56,12 @@ export function OfertaPage() {
         <li>Mijoz xodimlariga berilgan parollarni maxfiy saqlaydi va ishdan ketgan xodim hisobini o'chiradi.</li>
         <li>Mijoz xaridorlarning shaxsiy ma'lumotlarini faqat ularning roziligi bilan kiritadi.</li>
       </ul>
-      <h2>3. Narx va muddat</h2>
+      <h2>3. To'lov va muddat</h2>
       <p>
-        Dasturdan foydalanish bepul: to'lov, obuna yoki yashirin xarajat yo'q. Kelajakda ixtiyoriy pullik qo'shimchalar
-        (masalan, Pro tarif) joriy etilsa, Mijoz kamida 30 kun oldin xabardor qilinadi, hozirgi bepul imkoniyatlar esa
-        pullik bo'lmaydi. Shartnoma muddatsiz tuziladi. Mijoz
-        istalgan vaqtda foydalanishni to'xtatishi mumkin. Ijrochi xizmatni to'xtatmoqchi bo'lsa, bu haqda 30 kun oldin
-        xabar beradi va shu muddatda Mijoz so'rovi bilan uning ma'lumotlarini elektron shaklda topshiradi.
+        Sinov davri 14 kun bepul. Keyin obuna to'lovi bitta do'kon uchun oyiga 350 000 so'm bo'lib, oylik oldindan
+        to'lanadi. Shartnoma muddatsiz tuziladi. Har bir tomon 10 kun oldin xabar berib uni bekor qilishi mumkin.
+        Bekor qilinganda Ijrochi Mijoz so'rovi bilan 30 kun ichida uning ma'lumotlarini elektron shaklda topshiradi,
+        keyin ular o'chiriladi.
       </p>
       <h2>4. Maxfiylik</h2>
       <p>
@@ -72,9 +71,9 @@ export function OfertaPage() {
       </p>
       <h2>5. Javobgarlik</h2>
       <p>
-        Xizmat bepul taqdim etilgani sababli Ijrochi boy berilgan foyda va bilvosita zarar uchun javob bermaydi. Ijrochi
-        Mijozning noto'g'ri kiritilgan ma'lumotlari, internet uzilishi yoki fors-major holatlari oqibatida yetkazilgan
-        zarar uchun ham javob bermaydi. Nizolar muzokara yo'li bilan, kelishilmasa O'zbekiston Respublikasi qonunchiligiga muvofiq sudda hal
+        Ijrochining javobgarligi Mijoz oxirgi oyda to'lagan obuna summasi bilan cheklanadi. Ijrochi Mijozning noto'g'ri
+        kiritilgan ma'lumotlari, internet uzilishi yoki fors-major holatlari oqibatida yetkazilgan zarar uchun javob
+        bermaydi. Nizolar muzokara yo'li bilan, kelishilmasa O'zbekiston Respublikasi qonunchiligiga muvofiq sudda hal
         qilinadi.
       </p>
     </LegalShell>
@@ -117,8 +116,7 @@ export function PrivacyPage() {
       </p>
       <h2>5. Saqlash muddati</h2>
       <p>
-        Ma'lumotlar do'kon xizmatdan foydalanayotgan davr mobaynida saqlanadi. Do'kon hisobi yopilganidan 30 kun o'tib
-        o'chiriladi.
+        Ma'lumotlar do'kon obunasi davomida saqlanadi. Obuna bekor qilinganidan 30 kun o'tib o'chiriladi.
         Savol va so'rovlar uchun: xizmat ichidagi "Yordamchi" bo'limi yoki do'kon egasi orqali murojaat qiling.
       </p>
     </LegalShell>
