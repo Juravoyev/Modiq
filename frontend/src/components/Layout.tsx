@@ -7,15 +7,18 @@ import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
 
 type NavGroup = "Savdo" | "Ombor" | "Mijozlar" | "Boshqaruv";
-interface NavItem { to: string; label: string; icon: IconName; group: NavGroup; end?: boolean; managerOnly?: boolean; mobile?: boolean }
+// group bo'lmasa, element guruh sarlavhasisiz eng yuqorida turadi.
+interface NavItem { to: string; label: string; icon: IconName; group?: NavGroup; end?: boolean; managerOnly?: boolean; mobile?: boolean }
 
 // mobile: telefonning pastki menyusida ko'rinadi, qolganlari "Yana" sahifasida.
 export const NAV: NavItem[] = [
-  { to: "/", label: "Kassa", icon: "cart", group: "Savdo", end: true, mobile: true },
+  { to: "/", label: "Bosh sahifa", icon: "home", end: true, mobile: true },
+  { to: "/pos", label: "Kassa", icon: "cart", group: "Savdo", mobile: true },
   { to: "/sales", label: "Savdolar", icon: "receipt", group: "Savdo", mobile: true },
   { to: "/returns", label: "Qaytarish", icon: "undo", group: "Savdo" },
   { to: "/products", label: "Tovarlar", icon: "shirt", group: "Ombor", mobile: true },
-  { to: "/stock", label: "Qoldiq", icon: "box", group: "Ombor", mobile: true },
+  { to: "/stock", label: "Qoldiq", icon: "box", group: "Ombor" },
+  { to: "/labels", label: "Yorliqlar", icon: "barcode", group: "Ombor" },
   { to: "/receipts", label: "Kirim", icon: "inbox", group: "Ombor", managerOnly: true },
   { to: "/transfers", label: "Ko'chirish", icon: "transfer", group: "Ombor", managerOnly: true },
   { to: "/customers", label: "Mijozlar", icon: "user", group: "Mijozlar" },
@@ -23,6 +26,7 @@ export const NAV: NavItem[] = [
   { to: "/dashboard", label: "Hisobot", icon: "chart", group: "Boshqaruv", managerOnly: true },
   { to: "/insights", label: "Tavsiyalar", icon: "bulb", group: "Boshqaruv", managerOnly: true },
   { to: "/staff", label: "Xodimlar", icon: "users", group: "Boshqaruv", managerOnly: true },
+  { to: "/activity", label: "Faoliyat jurnali", icon: "history", group: "Boshqaruv", managerOnly: true },
   { to: "/branches", label: "Filiallar", icon: "store", group: "Boshqaruv", managerOnly: true },
 ];
 const GROUPS: NavGroup[] = ["Savdo", "Ombor", "Mijozlar", "Boshqaruv"];
@@ -44,6 +48,13 @@ export function Layout() {
       <aside className="sidebar">
         <div className="brand"><Logo /> Modiq</div>
         <nav className="sidebar-nav" aria-label="Bo'limlar">
+          <div className="nav-group">
+            {nav.filter((n) => !n.group).map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
+                <Icon name={n.icon} size={19} /> {n.label}
+              </NavLink>
+            ))}
+          </div>
           {GROUPS.map((g) => {
             const items = nav.filter((n) => n.group === g);
             if (!items.length) return null;

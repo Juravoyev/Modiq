@@ -56,11 +56,11 @@ export function OfertaPage() {
         <li>Mijoz xodimlariga berilgan parollarni maxfiy saqlaydi va ishdan ketgan xodim hisobini o'chiradi.</li>
         <li>Mijoz xaridorlarning shaxsiy ma'lumotlarini faqat ularning roziligi bilan kiritadi.</li>
       </ul>
-      <h2>3. To'lov va muddat</h2>
+      <h2>3. Narx va muddat</h2>
       <p>
-        Sinov davri 14 kun bepul. Keyin obuna to'lovi tarif bo'yicha oylik oldindan, so'mda to'lanadi. Shartnoma
-        muddatsiz tuziladi. Har bir tomon 10 kun oldin xabar berib uni bekor qilishi mumkin. Bekor qilinganda Mijoz 30 kun
-        ichida o'z ma'lumotlarini yuklab olishi mumkin, keyin ular o'chiriladi.
+        Dasturdan foydalanish bepul: to'lov, obuna yoki yashirin xarajat yo'q. Shartnoma muddatsiz tuziladi. Mijoz
+        istalgan vaqtda foydalanishni to'xtatishi mumkin. Ijrochi xizmatni to'xtatmoqchi bo'lsa, bu haqda 30 kun oldin
+        xabar beradi va shu muddatda Mijoz so'rovi bilan uning ma'lumotlarini elektron shaklda topshiradi.
       </p>
       <h2>4. Maxfiylik</h2>
       <p>
@@ -70,9 +70,9 @@ export function OfertaPage() {
       </p>
       <h2>5. Javobgarlik</h2>
       <p>
-        Ijrochining javobgarligi Mijoz oxirgi oyda to'lagan obuna summasi bilan cheklanadi. Ijrochi Mijozning noto'g'ri
-        kiritilgan ma'lumotlari, internet uzilishi yoki fors-major holatlari oqibatida yetkazilgan zarar uchun javob
-        bermaydi. Nizolar muzokara yo'li bilan, kelishilmasa O'zbekiston Respublikasi qonunchiligiga muvofiq sudda hal
+        Xizmat bepul taqdim etilgani sababli Ijrochi boy berilgan foyda va bilvosita zarar uchun javob bermaydi. Ijrochi
+        Mijozning noto'g'ri kiritilgan ma'lumotlari, internet uzilishi yoki fors-major holatlari oqibatida yetkazilgan
+        zarar uchun ham javob bermaydi. Nizolar muzokara yo'li bilan, kelishilmasa O'zbekiston Respublikasi qonunchiligiga muvofiq sudda hal
         qilinadi.
       </p>
     </LegalShell>
@@ -92,6 +92,7 @@ export function PrivacyPage() {
         <li><b>Do'kon egasi va xodimlar:</b> telefon raqami, ismi, parolning shifrlangan (hash) ko'rinishi, roli.</li>
         <li><b>Xaridorlar:</b> telefon raqami, ismi (ixtiyoriy), xaridlar va bonus tarixi. Faqat xaridorning roziligi belgilanganda saqlanadi.</li>
         <li><b>Savdo ma'lumotlari:</b> tovarlar, qoldiq, narx, sotuvlar. Ular faqat shu do'konga tegishli va boshqa do'konlarga ko'rinmaydi.</li>
+        <li><b>Faoliyat jurnali:</b> xodimlarning tizimga kirishi, savdo, narx o'zgartirish, qaytarish va boshqa muhim amallari (kim, qachon, nima). Uni faqat do'kon egasi va menejer ko'radi.</li>
       </ul>
       <h2>2. Nima uchun ishlatiladi</h2>
       <p>
@@ -104,6 +105,7 @@ export function PrivacyPage() {
         <li>Barcha ulanishlar HTTPS orqali shifrlanadi, parollar ochiq holda saqlanmaydi.</li>
         <li>Sotuvchi tannarx va foydani ko'rmaydi, faqat o'z filialini ko'radi.</li>
         <li>Har kuni zaxira nusxa olinadi va 14 kun saqlanadi.</li>
+        <li>Chekdagi QR-kod havolasi imzolangan: undan boshqa cheklarni ochib bo'lmaydi. Ochiq chekda xaridor ismi, telefoni va tannarx ko'rinmaydi.</li>
       </ul>
       <h2>4. Xaridorning huquqlari</h2>
       <p>
@@ -113,7 +115,8 @@ export function PrivacyPage() {
       </p>
       <h2>5. Saqlash muddati</h2>
       <p>
-        Ma'lumotlar do'kon obunasi davomida saqlanadi. Obuna bekor qilinganidan 30 kun o'tib o'chiriladi.
+        Ma'lumotlar do'kon xizmatdan foydalanayotgan davr mobaynida saqlanadi. Do'kon hisobi yopilganidan 30 kun o'tib
+        o'chiriladi.
         Savol va so'rovlar uchun: xizmat ichidagi "Yordamchi" bo'limi yoki do'kon egasi orqali murojaat qiling.
       </p>
     </LegalShell>

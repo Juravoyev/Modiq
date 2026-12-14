@@ -14,3 +14,8 @@ def normalize_phone(raw: str) -> str:
     if not PHONE_RE.match(phone):
         raise ValidationError("Telefon raqami +998XXXXXXXXX ko'rinishida bo'lishi kerak.")
     return phone
+
+
+def money_text(value) -> str:
+    """Decimal("120000.00") -> "120 000 so'm" (jurnal va xabarlar uchun)."""
+    return f"{value:,.0f}".replace(",", " ") + " so'm"

@@ -8,7 +8,7 @@ import { money } from "../utils/format";
 import { useAsync } from "../utils/useAsync";
 import { Icon, type IconName } from "../components/Icon";
 
-interface Dashboard {
+export interface Dashboard {
   days: number;
   today: { revenue: string; sales_count: number; avg_check: string; refunds: string };
   period: {

@@ -116,6 +116,42 @@ export interface Sale {
   bonus_earned: string;
   cost_total?: string;
   gross_profit?: string;
+  /** Chekdagi QR-kod uchun: /chek/<token> ochiq sahifasi. */
+  public_token: string;
+}
+
+/** QR-kod orqali ochiladigan chek (kirishsiz). Tannarx va mijoz ma'lumoti yo'q. */
+export interface PublicReceipt {
+  id: number;
+  created_at: string;
+  business_name: string;
+  business_phone: string;
+  branch_name: string;
+  branch_address: string;
+  cashier_name: string;
+  payment_type_display: string;
+  subtotal: string;
+  discount_total: string;
+  bonus_spent: string;
+  total: string;
+  bonus_earned: string;
+  lines: Pick<SaleLine, "id" | "variant_name" | "sku" | "quantity" | "unit_price" | "auto_discount" | "discount_label" | "discount_amount" | "line_total">[];
+}
+
+export type ActivityKind = "login" | "sale" | "return" | "stock" | "product" | "price" | "promotion" | "customer" | "staff" | "settings";
+
+export interface Activity {
+  id: number;
+  created_at: string;
+  user: number | null;
+  user_name: string;
+  branch: number | null;
+  branch_name: string | null;
+  kind: ActivityKind;
+  kind_display: string;
+  text: string;
+  ref_type: string;
+  ref_id: number | null;
 }
 
 export interface Member {

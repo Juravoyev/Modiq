@@ -6,6 +6,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from apps.audit.services import Kind, log_activity
 from apps.common.utils import normalize_phone
 
 from .models import Branch, Business, Membership, User
@@ -68,7 +69,11 @@ class PhoneTokenObtainPairSerializer(TokenObtainPairSerializer):
             attrs[self.username_field] = normalize_phone(attrs.get(self.username_field, ""))
         except DjangoValidationError:
             pass  # noto'g'ri formatdagi raqam oddiy "login xato" bilan qaytadi
-        return super().validate(attrs)
+        data = super().validate(attrs)
+        membership = getattr(self.user, "membership", None)
+        if membership is not None:
+            log_activity(business=membership.business, user=self.user, kind=Kind.LOGIN, text="Tizimga kirdi")
+        return data
 
 
 class BranchSerializer(serializers.ModelSerializer):

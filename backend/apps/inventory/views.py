@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from apps.audit.services import Kind, log_request
 from apps.common.permissions import IsBusinessMember, IsManager, IsManagerOrReadOnly
 
 from . import services
@@ -53,10 +54,11 @@ class _DocumentViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixin
     def perform_create(self, serializer):
         serializer.save(business=self.request.business, created_by=self.request.user)
 
-    def _run(self, fn):
+    def _run(self, fn, text):
         doc = self.get_object()  # tenant va filial tekshiruvi shu yerda
         fn(doc.pk, self.request.user)
         doc.refresh_from_db()
+        log_request(self.request, Kind.STOCK, text(doc), branch=getattr(doc, "branch", None) or doc.from_branch, ref=doc)
         return Response(self.get_serializer(doc).data)
 
 
@@ -74,11 +76,11 @@ class ReceiptViewSet(_DocumentViewSet):
 
     @action(detail=True, methods=["post"])
     def confirm(self, request, pk=None):
-        return self._run(services.confirm_receipt)
+        return self._run(services.confirm_receipt, lambda d: f"Kirim № {d.pk} tasdiqlandi ({d.branch.name})")
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
-        return self._run(services.cancel_receipt)
+        return self._run(services.cancel_receipt, lambda d: f"Kirim № {d.pk} bekor qilindi ({d.branch.name})")
 
 
 class TransferViewSet(_DocumentViewSet):
@@ -100,14 +102,14 @@ class TransferViewSet(_DocumentViewSet):
     @action(detail=True, methods=["post"])
     def send(self, request, pk=None):
         self._require_branch(self.get_object().from_branch)
-        return self._run(services.send_transfer)
+        return self._run(services.send_transfer, lambda d: f"Ko'chirish № {d.pk} jo'natildi: {d.from_branch.name} → {d.to_branch.name}")
 
     @action(detail=True, methods=["post"])
     def receive(self, request, pk=None):
         self._require_branch(self.get_object().to_branch)
-        return self._run(services.receive_transfer)
+        return self._run(services.receive_transfer, lambda d: f"Ko'chirish № {d.pk} qabul qilindi: {d.from_branch.name} → {d.to_branch.name}")
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         self._require_branch(self.get_object().from_branch)
-        return self._run(services.cancel_transfer)
+        return self._run(services.cancel_transfer, lambda d: f"Ko'chirish № {d.pk} bekor qilindi")

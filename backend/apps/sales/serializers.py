@@ -6,7 +6,7 @@ from apps.customers.models import Customer
 from apps.common.fields import AllowedBranchPKField, BusinessScopedPKField
 
 from .models import Sale, SaleLine, SaleReturn, SaleReturnLine
-from .services import return_deadline
+from .services import receipt_token, return_deadline
 
 
 def _user_name(user) -> str:
@@ -102,12 +102,16 @@ class SaleSerializer(serializers.ModelSerializer):
     lines = SaleLineSerializer(many=True, read_only=True)
     return_deadline = serializers.SerializerMethodField()
     customer_info = serializers.SerializerMethodField()
+    public_token = serializers.SerializerMethodField(help_text="Ochiq chek havolasi uchun (/chek/<token>)")
 
     class Meta:
         model = Sale
         fields = ["id", "created_at", "branch", "branch_name", "cashier", "cashier_name", "payment_type",
                   "payment_type_display", "subtotal", "discount_total", "total", "note", "lines", "idempotency_key",
-                  "return_deadline", "customer", "customer_info", "bonus_spent", "bonus_earned"]
+                  "return_deadline", "customer", "customer_info", "bonus_spent", "bonus_earned", "public_token"]
+
+    def get_public_token(self, obj) -> str:
+        return receipt_token(obj)
 
     def get_cashier_name(self, obj) -> str:
         return _user_name(obj.cashier)
@@ -126,6 +130,38 @@ class SaleManagerSerializer(SaleSerializer):
 
     class Meta(SaleSerializer.Meta):
         fields = SaleSerializer.Meta.fields + ["cost_total", "gross_profit"]
+
+
+class PublicReceiptLineSerializer(serializers.ModelSerializer):
+    variant_name = serializers.CharField(source="variant.__str__", read_only=True)
+    sku = serializers.CharField(source="variant.sku", read_only=True)
+
+    class Meta:
+        model = SaleLine
+        fields = ["id", "variant_name", "sku", "quantity", "unit_price", "auto_discount", "discount_label",
+                  "discount_amount", "line_total"]
+
+
+class PublicReceiptSerializer(serializers.ModelSerializer):
+    """QR-kod orqali ochiladigan chek. Tannarx, mijoz va xodim telefoni berilmaydi."""
+
+    business_name = serializers.CharField(source="business.name", read_only=True)
+    business_phone = serializers.CharField(source="business.phone", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    branch_address = serializers.CharField(source="branch.address", read_only=True)
+    cashier_name = serializers.SerializerMethodField()
+    payment_type_display = serializers.CharField(source="get_payment_type_display", read_only=True)
+    lines = PublicReceiptLineSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Sale
+        fields = ["id", "created_at", "business_name", "business_phone", "branch_name", "branch_address",
+                  "cashier_name", "payment_type_display", "subtotal", "discount_total", "bonus_spent", "total",
+                  "bonus_earned", "lines"]
+
+    def get_cashier_name(self, obj) -> str:
+        # Faqat ism (familiyasiz): chek ochiq havola orqali ko'rinadi.
+        return obj.cashier.full_name.split(" ")[0] if obj.cashier and obj.cashier.full_name else ""
 
 
 class ReturnLineInputSerializer(serializers.Serializer):

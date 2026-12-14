@@ -4,7 +4,8 @@ import { api, ApiError, qs } from "../api/client";
 import type { CustomerBrief, Page, PaymentType, Quote, Sale, Variant } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { CustomerPicker } from "../components/CustomerPicker";
-import { Receipt } from "../components/Receipt";
+import { BarcodeScanner } from "../components/BarcodeScanner";
+import { Receipt, saleReceipt } from "../components/Receipt";
 import { Empty, ErrorBox, PageHeader, ProductThumb } from "../components/ui";
 import { money, newIdempotencyKey } from "../utils/format";
 import { useAsync, useDebounced } from "../utils/useAsync";
@@ -33,6 +34,7 @@ export function PosPage() {
   const [needBelowCostConfirm, setNeedBelowCostConfirm] = useState(false);
   const [belowCostConfirmed, setBelowCostConfirmed] = useState(false);
   const [done, setDone] = useState<Sale | null>(null);
+  const [scanning, setScanning] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const cartRef = useRef<HTMLElement>(null);
 
@@ -102,9 +104,21 @@ export function PosPage() {
     searchRef.current?.focus();
   }
 
+  // Skaner yoki kamera kodni yuboradi: SKU yoki shtrix-kodi aynan mos tovar (yoki yagona natija) savatga qo'shiladi.
+  async function addByCode(code: string, reportMissing: boolean) {
+    const page = await api<Page<Variant>>(`/catalog/variants/${qs({ search: code, branch: branch?.id, is_active: true, page_size: 10 })}`);
+    const c = code.toLowerCase();
+    const exact = page.results.find((v) => v.sku.toLowerCase() === c || (v.barcode && v.barcode.toLowerCase() === c));
+    const hit = exact ?? (page.results.length === 1 ? page.results[0] : null);
+    if (hit) addRef.current(hit);
+    else if (reportMissing) setError(`${code}: bunday kodli tovar topilmadi.`);
+  }
+  const addRef = useRef(add);
+  addRef.current = add;
+
   function onSearchKey(e: KeyboardEvent<HTMLInputElement>) {
-    // Shtrix-kod skaneri Enter yuboradi: bitta natija bo'lsa, darhol savatga qo'shiladi.
-    if (e.key === "Enter" && search && !results.loading && results.data?.results.length === 1) add(results.data.results[0]);
+    // Shtrix-kod skaneri kodni yozib, Enter yuboradi. Qidiruv kechikishini kutmasdan darhol tekshiriladi.
+    if (e.key === "Enter" && query.trim()) addByCode(query.trim(), false).catch((err: ApiError) => setError(err.message));
   }
 
   const setQty = (id: number, q: number) =>
@@ -171,7 +185,7 @@ export function PosPage() {
           <h1>Savdo yakunlandi</h1>
           <span className="muted">Chek № {done.id} · {money(done.total)}</span>
         </div>
-        <div className="card"><Receipt sale={done} businessName={me?.business.name ?? ""} /></div>
+        <div className="card receipt-card"><Receipt data={saleReceipt(done, me)} /></div>
         <div className="row no-print">
           <button className="btn btn-secondary grow" onClick={() => window.print()}><Icon name="printer" size={17} /> Chop etish</button>
           <button className="btn btn-primary grow" onClick={() => setDone(null)}><Icon name="plus" size={17} /> Yangi savdo</button>
@@ -191,7 +205,14 @@ export function PosPage() {
             placeholder="SKU, shtrix-kod yoki tovar nomi" value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKey} aria-label="Tovar qidirish"
           />
+          <button className="btn btn-secondary search-box-action" onClick={() => setScanning(true)} title="Kamera bilan skaner qilish">
+            <Icon name="scan" size={18} /> <span className="btn-label">Kamera</span>
+          </button>
         </div>
+        {scanning && (
+          <BarcodeScanner onClose={() => { setScanning(false); searchRef.current?.focus(); }}
+                          onDetect={(code) => addByCode(code, true).catch((err: ApiError) => setError(err.message))} />
+        )}
         {results.error ? (
           <ErrorBox message={results.error} onRetry={results.reload} />
         ) : !results.data ? (

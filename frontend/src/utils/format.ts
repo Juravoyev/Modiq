@@ -23,3 +23,9 @@ export function newIdempotencyKey(): string {
   const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
+
+/** "+998901234567" -> "+998 90 123 45 67" */
+export function phone(value: string): string {
+  const m = /^\+998(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(value);
+  return m ? `+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : value;
+}

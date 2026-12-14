@@ -11,19 +11,19 @@ roles: "all" — hamma; "manager" — egasi va menejer; "owner" — faqat egasi;
 TOPICS = [
     # --- Hamma uchun ------------------------------------------------------------------------------
     {
-        "id": "sale", "icon": "🧾", "roles": "all", "page": "/", "link": "Kassaga o'tish",
+        "id": "sale", "icon": "🧾", "roles": "all", "page": "/pos", "link": "Kassaga o'tish",
         "title": "Savdo qilish", "subtitle": "Kassada tovar sotish va chek",
-        "body": """1. Chap menyudan «Kassa» bo'limini oching.
-2. Qidiruv maydoniga SKU, shtrix-kod yoki tovar nomini yozing. Skaner bilan o'qitsangiz, bitta natija bo'lsa tovar o'zi savatga tushadi. Qidiruv bo'sh bo'lsa, tovarlar rasmli kartochkalar bo'lib ko'rinib turadi.
+        "body": """1. Chap menyudan «Kassa» bo'limini oching (yoki bosh sahifadagi «Kassani ochish» tugmasini bosing).
+2. Qidiruv maydoniga SKU, shtrix-kod yoki tovar nomini yozing. Skaner bilan o'qitsangiz, kodi aynan mos tovar o'zi savatga tushadi. Skaner bo'lmasa, qidiruv yonidagi «Kamera» tugmasini bosib, telefon kamerasini yorliqdagi shtrix-kodga tuting: har o'qilgan tovar savatga qo'shiladi. Qidiruv bo'sh bo'lsa, tovarlar rasmli kartochkalar bo'lib ko'rinib turadi.
 3. Kerakli rang va o'lchamdagi kartochkani bosing: tovar o'ngdagi «Savat»ga qo'shiladi (telefonda savat pastda, unga pastdagi «Savat» paneli olib boradi).
 4. Savatda «−» va «+» bilan sonini o'zgartiring. Qoldiqdan ko'p qo'shib bo'lmaydi.
 5. To'lov turini tanlang: «Naqd», «Karta» yoki «Onlayn».
-6. «Savdoni yakunlash» tugmasini bosing. Chek chiqadi: «Chop etish» yoki «Yangi savdo».
+6. «Savdoni yakunlash» tugmasini bosing. Chek chiqadi: «Chop etish» yoki «Yangi savdo». Chekdagi QR-kodni xaridor telefoni bilan skaner qilsa, chek uning telefonida ochiladi (kirishsiz).
 
 Aksiya bor tovarga chegirma o'zi qo'llanadi, eski narx ustidan chizilgan bo'lib ko'rinadi. Internet uzilib qayta bosilsa ham savdo ikki marta yozilmaydi.""",
     },
     {
-        "id": "discount", "icon": "🏷", "roles": "all", "page": "/", "link": "Kassaga o'tish",
+        "id": "discount", "icon": "🏷", "roles": "all", "page": "/pos", "link": "Kassaga o'tish",
         "title": "Chegirma, aksiya va imtiyoz", "subtitle": "Qaysi chegirma qachon qo'llanadi",
         "body": """Kassada uch xil chegirma bor:
 1. **Aksiya** — menejer yaratadi, muddat ichida kassada o'zi qo'llanadi. Sotuvchi hech narsa qilmaydi.
@@ -50,7 +50,7 @@ Mijoz o'z ma'lumotlarini o'chirishni so'rasa: egasi yoki menejer «Mijozlar»da 
 Imtiyoz toifasini (VIP, Doimiy mijoz va h.k.) faqat egasi yoki menejer belgilaydi. Sotuvchi mijozning ismi va izohini o'zgartira oladi.""",
     },
     {
-        "id": "bonus", "icon": "🎁", "roles": "all", "page": "/", "link": "Kassaga o'tish",
+        "id": "bonus", "icon": "🎁", "roles": "all", "page": "/pos", "link": "Kassaga o'tish",
         "title": "Bonus bilan to'lash", "subtitle": "Keshbek qanday yig'iladi va ishlatiladi",
         "body": """1. Kassada savatga tovar qo'shing va mijozni telefon raqami bilan toping.
 2. Mijozning bonusi «🎁 Bonus» qatorida ko'rinadi.
@@ -224,11 +224,28 @@ Filial o'chirilmaydi: «✎ Tahrirlash»da «Faol» belgisini olib tashlab yopil
 
 Xodim qo'shish va rolini o'zgartirish faqat do'kon egasiga mumkin. Menejer ro'yxatni ko'radi.""",
     },
+    {
+        "id": "labels", "icon": "🏷", "roles": "all", "page": "/labels", "link": "Yorliqlarga o'tish",
+        "title": "Narx yorlig'i chop etish", "subtitle": "Shtrix-kodli yorliq",
+        "body": """1. Chap menyudan «Ombor» → «Yorliqlar» bo'limini oching. Yoki tovar sahifasida «Yorliq chop etish» tugmasini bosing: shu tovarning hamma rang va o'lchamlari qoldiq soni bilan qo'shiladi.
+2. Qidiruvdan boshqa tovarlarni ham qo'shing.
+3. Formatni tanlang: «Yorliq printeri» (58 × 40 mm) yoki «A4 qog'oz» (bir varaqda 24 ta).
+4. Har bir variant uchun yorliq sonini kiriting va «Chop etish» tugmasini bosing.
+
+Yorliqda tovar nomi, rangi va o'lchami, narxi va shtrix-kod bor. Tovarga shtrix-kod kiritilmagan bo'lsa, SKU ishlatiladi. Kassa ikkalasini ham taniydi.""",
+    },
+    {
+        "id": "activity", "icon": "🕘", "roles": "manager", "page": "/activity", "link": "Jurnalni ochish",
+        "title": "Faoliyat jurnali", "subtitle": "Kim, qachon, nima qildi",
+        "body": """«Boshqaruv» → «Faoliyat jurnali» bo'limida xodimlarning muhim amallari vaqti bilan yoziladi: tizimga kirish, savdo, narx o'zgartirish, qaytarish, kirim va ko'chirish, aksiya, xodim va mijoz o'zgarishlari.
+
+Yuqoridagi tugmalar bilan turini tanlang (masalan, «Narx»), qidiruvga xodim ismini yozing. Yozuvlarni hech kim, hatto do'kon egasi ham o'zgartira yoki o'chira olmaydi. So'nggi harakatlar bosh sahifada ham ko'rinadi.""",
+    },
 ]
 
 # Joriy sahifa (frontend yo'li) -> AI'ga tushunarli nom.
 PAGES = {
-    "/": "Kassa", "/dashboard": "Hisobot", "/insights": "Tavsiyalar", "/products": "Tovarlar",
+    "/": "Bosh sahifa", "/pos": "Kassa", "/labels": "Yorliqlar", "/activity": "Faoliyat jurnali", "/dashboard": "Hisobot", "/insights": "Tavsiyalar", "/products": "Tovarlar",
     "/products/new": "Yangi tovar", "/receipts": "Kirim", "/transfers": "Ko'chirish", "/stock": "Qoldiq",
     "/sales": "Savdolar", "/returns": "Qaytarish", "/customers": "Mijozlar", "/promotions": "Aksiyalar",
     "/staff": "Xodimlar", "/branches": "Filiallar", "/more": "Bo'limlar",

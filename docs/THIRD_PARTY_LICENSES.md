@@ -28,6 +28,10 @@ yozing. GPL/AGPL litsenziyali kutubxonalar qo'shilmaydi (mulkiy kodni ochishga m
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | react-router-dom | 7.18.4 | MIT |
+| qrcode-generator | 2.0.4 | MIT |
+| @zxing/browser | 0.2.1 | MIT |
+| @zxing/library | 0.23.0 | Apache-2.0 |
+| @zxing/text-encoding | 0.9.0 | Unlicense OR Apache-2.0 |
 | @types/react | 19.3.0 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | @vitejs/plugin-react | 5.2.0 | MIT |

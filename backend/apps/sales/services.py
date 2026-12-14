@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.core import signing
 from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
@@ -19,6 +20,20 @@ ZERO = Decimal("0.00")
 
 # Kassa savatidagi qator: (variant, miqdor, qo'lda chegirma).
 LineInput = CartLine
+
+# Chekdagi QR-kod havolasi: savdo id imzolangan holda. Id ni o'zgartirib boshqa chekni ochib bo'lmaydi.
+_receipt_signer = signing.Signer(salt="modiq.public-receipt")
+
+
+def receipt_token(sale) -> str:
+    return _receipt_signer.sign(str(sale.pk)).replace(":", ".")
+
+
+def sale_id_from_token(token: str) -> int | None:
+    try:
+        return int(_receipt_signer.unsign(token.replace(".", ":")))
+    except (signing.BadSignature, ValueError):
+        return None
 
 
 def create_sale(*, business, branch, user, membership, lines, payment_type, idempotency_key,

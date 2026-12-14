@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, qs } from "../api/client";
 import type { Color, NamedRef, Page, Product, Size, Variant } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
+import { Icon } from "../components/Icon";
 import { ImagePicker } from "../components/ImagePicker";
 import { ErrorBox, Field, Loading, StockBadge, Success } from "../components/ui";
 import { money } from "../utils/format";
@@ -208,6 +209,7 @@ function ProductEditor({ initial, refs, onReload, onDeleted }: {
           </h1>
         </div>
         <div className="row">
+          <Link className="btn btn-secondary" to={`/labels?product=${product.id}`}><Icon name="barcode" size={17} /> Yorliq chop etish</Link>
           {product.is_active
             ? <button className="btn btn-danger" disabled={busy} onClick={remove}>O'chirish</button>
             : <button className="btn btn-primary" disabled={busy} onClick={() => setActive(true)}>Faollashtirish</button>}

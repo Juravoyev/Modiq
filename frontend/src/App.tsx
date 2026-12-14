@@ -4,15 +4,19 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
 import { Loading } from "./components/ui";
+import { ActivityPage } from "./pages/ActivityPage";
 import { BranchesPage } from "./pages/BranchesPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { HomePage } from "./pages/HomePage";
+import { LabelsPage } from "./pages/LabelsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MorePage } from "./pages/MorePage";
 import { PosPage } from "./pages/PosPage";
 import { ProductEditPage } from "./pages/ProductEditPage";
 import { ProductFormPage } from "./pages/ProductFormPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { PublicReceiptPage } from "./pages/PublicReceiptPage";
 import { PromotionsPage } from "./pages/PromotionsPage";
 import { ReceiptsPage } from "./pages/ReceiptsPage";
 import { RecommendationsPage } from "./pages/RecommendationsPage";
@@ -44,8 +48,12 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/oferta" element={<OfertaPage />} />
           <Route path="/maxfiylik" element={<PrivacyPage />} />
+          <Route path="/chek/:token" element={<PublicReceiptPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
-            <Route index element={<PosPage />} />
+            <Route index element={<HomePage />} />
+            <Route path="pos" element={<PosPage />} />
+            <Route path="labels" element={<LabelsPage />} />
+            <Route path="activity" element={<RequireManager><ActivityPage /></RequireManager>} />
             <Route path="dashboard" element={<RequireManager><DashboardPage /></RequireManager>} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/new" element={<RequireManager><ProductFormPage /></RequireManager>} />

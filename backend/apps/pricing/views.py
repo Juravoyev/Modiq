@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.audit.services import Kind, log_request
 from apps.common.permissions import IsBusinessMember, IsManagerOrReadOnly
 from apps.common.views import BusinessScopedViewSet
 from apps.sales.models import SaleLine
@@ -63,6 +64,15 @@ class PromotionViewSet(BusinessScopedViewSet):
 
     def perform_create(self, serializer):
         serializer.save(business=self.request.business, created_by=self.request.user)
+        log_request(self.request, Kind.PROMOTION, f"Yangi aksiya: {serializer.instance.name}", ref=serializer.instance)
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        log_request(self.request, Kind.PROMOTION, f"Aksiya o'zgartirildi: {serializer.instance.name}", ref=serializer.instance)
+
+    def perform_destroy(self, instance):
+        log_request(self.request, Kind.PROMOTION, f"Aksiya o'chirildi: {instance.name}")
+        super().perform_destroy(instance)
 
     def _respond(self, promo):
         return Response(self.get_serializer(self.get_queryset().get(pk=promo.pk)).data)
@@ -73,6 +83,7 @@ class PromotionViewSet(BusinessScopedViewSet):
         promo = self.get_object()
         promo.is_active = False
         promo.save(update_fields=["is_active", "updated_at"])
+        log_request(request, Kind.PROMOTION, f"Aksiya to'xtatildi: {promo.name}", ref=promo)
         return self._respond(promo)
 
     @action(detail=True, methods=["post"])
@@ -80,6 +91,7 @@ class PromotionViewSet(BusinessScopedViewSet):
         promo = self.get_object()
         promo.is_active = True
         promo.save(update_fields=["is_active", "updated_at"])
+        log_request(request, Kind.PROMOTION, f"Aksiya qayta yoqildi: {promo.name}", ref=promo)
         return self._respond(promo)
 
 
@@ -97,4 +109,5 @@ class PricingSettingsView(APIView):
         s = PricingSettingsSerializer(obj, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()
+        log_request(request, Kind.SETTINGS, "Chegirma va bonus sozlamalari o'zgartirildi")
         return Response(s.data)

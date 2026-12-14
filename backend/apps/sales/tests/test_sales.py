@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.db import connection
 from django.test import TestCase, TransactionTestCase
+from rest_framework.test import APIClient
 
 from apps.accounts.models import Membership
 from apps.common.testing import client_for, make_business, make_member, make_variant, put_stock, stock_of
@@ -140,3 +141,25 @@ class ConcurrentSaleTests(TransactionTestCase):
             t.join()
         self.assertEqual(sorted(results), [201, 400])
         self.assertEqual(stock_of(branch, variant), 0)
+
+
+class PublicReceiptTests(TestCase):
+    def setUp(self):
+        self.business, (self.branch,), self.owner, _ = make_business()
+        self.variant = make_variant(self.business, purchase="50000", sale="100000")
+        put_stock(self.branch, self.variant, 5)
+        r = client_for(self.owner).post("/api/sales/", sale_payload(self.branch, self.variant, qty=2), format="json")
+        self.sale = r.data
+
+    def test_public_receipt_opens_without_login_and_hides_cost(self):
+        r = APIClient().get(f"/api/sales/public/{self.sale['public_token']}/")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["total"], "200000.00")
+        self.assertEqual(r.data["business_name"], self.business.name)
+        self.assertNotIn("cost_total", r.data)
+        self.assertNotIn("unit_cost", r.data["lines"][0])
+
+    def test_tampered_token_is_rejected(self):
+        sale_id, sig = self.sale["public_token"].split(".", 1)
+        r = APIClient().get(f"/api/sales/public/{int(sale_id) + 1}.{sig}/")
+        self.assertEqual(r.status_code, 404)

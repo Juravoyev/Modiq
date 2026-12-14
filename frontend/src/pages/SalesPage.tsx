@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api, qs } from "../api/client";
 import type { Page, Sale } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { Receipt } from "../components/Receipt";
+import { Receipt, saleReceipt } from "../components/Receipt";
 import { Empty, ErrorBox, Loading, PageHeader, Pagination, Success } from "../components/ui";
 import { dateTime, money } from "../utils/format";
 import { useAsync } from "../utils/useAsync";
@@ -30,7 +30,7 @@ export function SalesPage() {
           ‹ Savdolar ro'yxati
         </button>
         {notice && <div className="no-print"><Success>{notice}</Success></div>}
-        <div className="card"><Receipt sale={selected} businessName={me?.business.name ?? ""} /></div>
+        <div className="card receipt-card"><Receipt data={saleReceipt(selected, me)} /></div>
         {returning ? (
           <ReturnForm sale={selected} onCancel={() => setReturning(false)} onDone={async (r) => {
             setReturning(false);

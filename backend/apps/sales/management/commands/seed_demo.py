@@ -26,6 +26,8 @@ from apps.inventory.services import confirm_receipt, receive_transfer, send_tran
 from apps.customers.bonus import BONUS_HOLD
 from apps.customers.models import BonusTransaction, Customer, CustomerGroup
 from apps.pricing.models import Promotion
+from apps.audit.models import ActivityLog
+from apps.common.utils import money_text
 from apps.sales.models import Sale, SaleReturn
 from apps.sales.services import LineInput, ReturnLineInput, create_return, create_sale
 
@@ -292,7 +294,7 @@ class Command(BaseCommand):
             ReceiptLine.objects.create(receipt=draft, variant=v, quantity=5, purchase_price=v.effective_purchase_price)
         # Aksiyalar savdolardan keyin yaratiladi: o'tgan kunlardagi savdolarga ta'sir qilmaydi.
         # Mavsumiy aksiyani taqdimotda "Tavsiyalar" sahifasidan yaratish ko'rsatiladi.
-        Promotion.objects.create(business=business, name="Futbolka haftaligi", kind=Promotion.Kind.PERCENT,
+        promo = Promotion.objects.create(business=business, name="Futbolka haftaligi", kind=Promotion.Kind.PERCENT,
                                  value=Decimal(10), scope=Promotion.Scope.CATEGORY, category=categories["Futbolka"],
                                  starts_on=today - timedelta(days=2), ends_on=today + timedelta(days=5),
                                  created_by=manager.user)
@@ -300,7 +302,46 @@ class Command(BaseCommand):
         Promotion.objects.create(business=business, name="Yangi yil", kind=Promotion.Kind.PERCENT, value=Decimal(15),
                                  scope=Promotion.Scope.ALL, starts_on=new_year,
                                  ends_on=date(new_year.year + 1, 1, 5), created_by=owner.user)
+        self._seed_activity(business, today, stores, cashiers, promo, t)
         self.stdout.write(f"{len(PRODUCTS)} ta tovar, {n_sales} ta savdo yaratildi.")
+
+    def _seed_activity(self, business, today, stores, cashiers, promo, transfer):
+        """Faoliyat jurnali: oxirgi 3 kundagi kirishlar, savdolar va boshqaruv amallari (demo uchun)."""
+        owner, manager = self.members[Membership.Role.OWNER], self.members[Membership.Role.MANAGER]
+        entries = []
+
+        def add(when, member, kind, text, branch=None):
+            entries.append((when, ActivityLog(business=business, user=member.user, user_name=member.user.full_name,
+                                              branch=branch, kind=kind, text=text)))
+
+        for back in range(2, -1, -1):
+            day = today - timedelta(days=back)
+            add(_at(day, 9, 20), manager, ActivityLog.Kind.LOGIN, "Tizimga kirdi")
+            for store, cashier in cashiers.items():
+                add(_at(day, 9, 45 + store.id % 10), cashier, ActivityLog.Kind.LOGIN, "Tizimga kirdi", store)
+            if back:
+                add(_at(day, 21, 5), owner, ActivityLog.Kind.LOGIN, "Tizimga kirdi")
+        recent = Sale.objects.filter(business=business, created_at__date__gte=today - timedelta(days=2)).select_related(
+            "branch", "cashier")
+        members = {m.user_id: m for m in [owner, manager, *cashiers.values()]}
+        for sale in recent:
+            add(sale.created_at, members[sale.cashier_id], ActivityLog.Kind.SALE,
+                f"Savdo № {sale.pk}: {money_text(sale.total)} ({sale.get_payment_type_display()})", sale.branch)
+        product = self.sellable[0].product
+        add(_at(today - timedelta(days=2), 10, 30), owner, ActivityLog.Kind.PRICE,
+            f"{product.name}: sotuv narxi {money_text(product.sale_price + 20000)} → {money_text(product.sale_price)}")
+        add(_at(today - timedelta(days=2), 11, 0), manager, ActivityLog.Kind.PROMOTION, f"Yangi aksiya: {promo.name}")
+        add(_at(today, 9, 35), manager, ActivityLog.Kind.STOCK,
+            f"Ko'chirish № {transfer.pk} jo'natildi: {transfer.from_branch.name} → {transfer.to_branch.name}",
+            transfer.from_branch)
+        for r in SaleReturn.objects.filter(business=business).select_related("requested_by", "branch"):
+            add(r.created_at, members[r.requested_by_id], ActivityLog.Kind.RETURN,
+                f"Qaytarish so'rovi: savdo № {r.sale_id}, {money_text(r.refund_total)}. Sabab: {r.reason}", r.branch)
+        # Kelajakdagi vaqtlar (masalan, ertalab seed qilinganda kechki kirish) tashlab ketiladi.
+        entries = [(when, log) for when, log in entries if when <= timezone.now()]
+        for when, log in entries:
+            log.save()
+            ActivityLog.objects.filter(pk=log.pk).update(created_at=when)
 
     def _random_sale(self, business, store, cashier, day):
         stock = {s.variant_id: s.quantity for s in Stock.objects.filter(branch=store, quantity__gt=0)}

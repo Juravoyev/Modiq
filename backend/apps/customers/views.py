@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
+from apps.audit.services import Kind, log_request
 from apps.common.permissions import IsBusinessMember, IsManagerOrReadOnly
 from apps.common.utils import normalize_phone
 from apps.common.views import BusinessScopedViewSet
@@ -86,6 +87,8 @@ class CustomerViewSet(BusinessScopedViewSet):
             customer.note = ""
             customer.anonymized_at = timezone.now()
             customer.save(update_fields=["phone", "full_name", "note", "anonymized_at", "updated_at"])
+            log_request(request, Kind.CUSTOMER, f"Mijoz № {customer.pk} ma'lumotlari o'chirildi (mijoz so'rovi bilan)",
+                        ref=customer)
         return Response(self.get_serializer(self.get_queryset().get(pk=customer.pk)).data)
 
     @action(detail=True, methods=["get"])

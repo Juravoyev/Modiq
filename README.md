@@ -19,7 +19,7 @@ Swagger'da: `POST /api/auth/login/` → javobdagi `access` tokenni **Authorize**
 - **Frontend:** React 19, TypeScript, Vite (PWA)
 - **Infratuzilma:** Docker Compose (PostgreSQL, Gunicorn, Nginx, Caddy), AWS EC2, Let's Encrypt HTTPS
 - **AI:** Google Gemini (ixtiyoriy)
-- **Testlar:** 133 ta avtomatik test (PostgreSQL ustida)
+- **Testlar:** 143 ta avtomatik test (PostgreSQL ustida)
 
 Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -27,7 +27,10 @@ Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 - **Tovarlar:** rang × o'lcham variantlari (har birining o'z SKU, shtrix-kodi va qoldig'i), rasm, mavsum, kategoriya.
 - **Ombor:** kirim, filiallar orasida ko'chirish, har bir o'zgarish jurnalga yoziladi, qoldiq manfiy bo'lmaydi.
-- **Kassa:** shtrix-kod bilan qidirish, chek, takroriy so'rovda savdo ikki marta yozilmaydi.
+- **Bosh sahifa:** kirgandan keyin bugungi tushum (kechagiga nisbatan), kam qolgan tovarlar, tezkor amallar, so'nggi savdolar va harakatlar.
+- **Kassa:** shtrix-kod skaneri yoki **telefon kamerasi** bilan qidirish, takroriy so'rovda savdo ikki marta yozilmaydi.
+- **Chek:** 80 mm kassa printeriga mos, **QR-kod** bilan: xaridor skaner qilib chekni telefonida ochadi (imzolangan havola, tannarx va shaxsiy ma'lumotsiz).
+- **Narx yorliqlari:** Code 128 shtrix-kodli yorliqlar, yorliq printeri (58 × 40 mm) yoki A4 qog'oz uchun.
 - **Qaytarish:** faqat yaroqsiz tovar, 24 soat ichida, tasdiqlash huquqi bilan.
 - **Aksiyalar:** muddatli chegirma barcha tovarlarga, kategoriyaga, **mavsumga** yoki tanlangan tovarlarga. Kassada avtomatik qo'llanadi, natijasi (aksiyadan oldin va aksiya davomida sotilgan dona) ko'rinadi.
 - **Mijozlar va imtiyoz:** mijoz telefon raqami bilan, imtiyoz toifalari (masalan, VIP 10%). Aksiya bilan ustma-ust qo'shilmaydi, mijoz uchun foydalirog'i olinadi.
@@ -35,6 +38,7 @@ Arxitektura va reja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Tavsiyalar:** sotilmay qolish xavfi bo'lgan tovarlar (uzoq sotilmagan, sekin sotilayotgan, mavsumi tugayotgan), tavsiya qilingan chegirma va sabablari, bir bosishda aksiya yaratish. Ixtiyoriy Gemini xulosasi.
 - **✨ Yordamchi:** HEMIS'dagi kabi yon panel. Xodimga dasturdan foydalanishni o'rgatadi: rolga mos tayyor mavzular (darhol, AI'siz) va erkin savollar (Gemini, javob yozilgan sari chiqadi). Faqat qo'llanmaga tayanadi, do'kon ma'lumotlarini bilmaydi va xodimning o'rniga ish qilmaydi.
 - **Hisobot:** tushum, taxminiy yalpi foyda, qaytarishlar, qoldiq qiymati.
+- **Faoliyat jurnali:** kim, qachon, nima qildi (kirish, savdo, narx o'zgarishi, qaytarish, ombor, aksiya, xodim). Yozuvlarni o'zgartirib yoki o'chirib bo'lmaydi.
 - **Rollar:** egasi, menejer, sotuvchi. Sotuvchi tannarxni ko'rmaydi, qo'lda chegirmasi cheklangan (standart 10%).
 
 Barcha avtomatik chegirmalar va bonus narxni tannarxdan pastga tushirmaydi.

@@ -6,7 +6,9 @@ from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
+from apps.audit.services import Kind, log_request
 from apps.common.permissions import IsBusinessMember, IsManagerOrReadOnly
+from apps.common.utils import money_text
 from apps.common.views import BusinessScopedViewSet
 from apps.inventory.models import Stock
 
@@ -37,6 +39,10 @@ def _destroy_response(archived: bool) -> Response:
     if archived:
         return Response({"archived": True, "detail": "Tarixi bor, shuning uchun o'chirilmadi, arxivlandi."})
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _price(value) -> str:
+    return money_text(value) if value is not None else "tovar narxi"
 
 
 class VariantFilter(filters.FilterSet):
@@ -140,8 +146,28 @@ class ProductViewSet(BusinessScopedViewSet):
             set_product_image(product, s.validated_data["image"])
         return Response(ProductSerializer(self.get_queryset().get(pk=product.pk), context={"request": request}).data)
 
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        p = serializer.instance
+        log_request(self.request, Kind.PRODUCT, f"Yangi tovar: {p.name} ({p.article}), narxi {money_text(p.sale_price)}", ref=p)
+
+    def perform_update(self, serializer):
+        old_price, old_cost = serializer.instance.sale_price, serializer.instance.purchase_price
+        super().perform_update(serializer)
+        p = serializer.instance
+        if p.sale_price != old_price:
+            log_request(self.request, Kind.PRICE,
+                        f"{p.name}: sotuv narxi {money_text(old_price)} → {money_text(p.sale_price)}", ref=p)
+        if p.purchase_price != old_cost:
+            log_request(self.request, Kind.PRICE,
+                        f"{p.name}: xarid narxi {money_text(old_cost)} → {money_text(p.purchase_price)}", ref=p)
+
     def destroy(self, request, *args, **kwargs):
-        return _destroy_response(delete_or_archive_product(self.get_object()))
+        product = self.get_object()
+        archived = delete_or_archive_product(product)
+        log_request(request, Kind.PRODUCT, ("Tovar arxivlandi: " if archived else "Tovar o'chirildi: ") + f"{product.name} ({product.article})",
+                    ref=product if archived else None)
+        return _destroy_response(archived)
 
 
 class VariantViewSet(BusinessScopedViewSet):
@@ -160,5 +186,21 @@ class VariantViewSet(BusinessScopedViewSet):
             stock=Coalesce(Sum("stocks__quantity", filter=Q(stocks__branch__in=branches)), Value(0))
         )
 
+    def perform_update(self, serializer):
+        v = serializer.instance
+        old = (v.sale_price, v.purchase_price, v.barcode)
+        super().perform_update(serializer)
+        name = f"{v.product.name} {v.sku}"
+        if v.sale_price != old[0]:
+            log_request(self.request, Kind.PRICE, f"{name}: sotuv narxi {_price(old[0])} → {_price(v.sale_price)}", ref=v.product)
+        if v.purchase_price != old[1]:
+            log_request(self.request, Kind.PRICE, f"{name}: xarid narxi {_price(old[1])} → {_price(v.purchase_price)}", ref=v.product)
+        if v.barcode != old[2]:
+            log_request(self.request, Kind.PRODUCT, f"{name}: shtrix-kod {old[2] or '—'} → {v.barcode or '—'}", ref=v.product)
+
     def destroy(self, request, *args, **kwargs):
-        return _destroy_response(delete_or_archive_variant(self.get_object()))
+        variant = self.get_object()
+        archived = delete_or_archive_variant(variant)
+        log_request(request, Kind.PRODUCT, ("Variant arxivlandi: " if archived else "Variant o'chirildi: ") + f"{variant.product.name} {variant.sku}",
+                    ref=variant.product)
+        return _destroy_response(archived)
