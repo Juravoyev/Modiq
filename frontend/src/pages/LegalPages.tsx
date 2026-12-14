@@ -58,7 +58,9 @@ export function OfertaPage() {
       </ul>
       <h2>3. Narx va muddat</h2>
       <p>
-        Dasturdan foydalanish bepul: to'lov, obuna yoki yashirin xarajat yo'q. Shartnoma muddatsiz tuziladi. Mijoz
+        Dasturdan foydalanish bepul: to'lov, obuna yoki yashirin xarajat yo'q. Kelajakda ixtiyoriy pullik qo'shimchalar
+        (masalan, Pro tarif) joriy etilsa, Mijoz kamida 30 kun oldin xabardor qilinadi, hozirgi bepul imkoniyatlar esa
+        pullik bo'lmaydi. Shartnoma muddatsiz tuziladi. Mijoz
         istalgan vaqtda foydalanishni to'xtatishi mumkin. Ijrochi xizmatni to'xtatmoqchi bo'lsa, bu haqda 30 kun oldin
         xabar beradi va shu muddatda Mijoz so'rovi bilan uning ma'lumotlarini elektron shaklda topshiradi.
       </p>
