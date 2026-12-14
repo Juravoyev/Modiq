@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { LegalFooter } from "../pages/LegalPages";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -32,6 +33,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           </div>
           {children}
         </div>
+        <LegalFooter />
       </main>
     </div>
   );

@@ -74,7 +74,7 @@ class CustomerApiTests(TestCase):
         self.vip = CustomerGroup.objects.create(business=self.business, name="VIP", discount_percent=10)
 
     def test_cashier_creates_customer_and_finds_by_phone(self):
-        r = self.c.post("/api/customers/", {"phone": "90 111 22 33", "full_name": "Ali"}, format="json")
+        r = self.c.post("/api/customers/", {"phone": "90 111 22 33", "full_name": "Ali", "consent": True}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(r.data["phone"], "+998901112233")
         r = self.c.get("/api/customers/?phone=998901112233")
@@ -82,16 +82,16 @@ class CustomerApiTests(TestCase):
         self.assertEqual(self.c.get("/api/customers/?phone=abc").data["count"], 0)
 
     def test_duplicate_phone_rejected(self):
-        self.c.post("/api/customers/", {"phone": "901112233"}, format="json")
-        r = self.c.post("/api/customers/", {"phone": "+998901112233"}, format="json")
+        self.c.post("/api/customers/", {"phone": "901112233", "consent": True}, format="json")
+        r = self.c.post("/api/customers/", {"phone": "+998901112233", "consent": True}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("phone", r.data)
 
     def test_only_manager_sets_group(self):
-        r = self.c.post("/api/customers/", {"phone": "901112233", "group": self.vip.id}, format="json")
+        r = self.c.post("/api/customers/", {"phone": "901112233", "group": self.vip.id, "consent": True}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("group", r.data)
-        r = self.c.post("/api/customers/", {"phone": "901112233"}, format="json")
+        r = self.c.post("/api/customers/", {"phone": "901112233", "consent": True}, format="json")
         cid = r.data["id"]
         self.assertEqual(self.c.patch(f"/api/customers/{cid}/", {"group": self.vip.id}, format="json").status_code, 400)
         # Sotuvchi ismni o'zgartira oladi, toifa joyida qoladi.
@@ -130,3 +130,26 @@ class CustomerApiTests(TestCase):
         other, (ob,), oowner, _ = make_business()
         Customer.objects.create(business=other, phone="+998901112233")
         self.assertEqual(self.c.get("/api/customers/").data["count"], 0)
+
+    def test_consent_required_and_recorded(self):
+        r = self.c.post("/api/customers/", {"phone": "901112233"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("consent", r.data)
+        r = self.c.post("/api/customers/", {"phone": "901112233", "consent": True}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertIsNotNone(r.data["consent_at"])
+
+    def test_anonymize_keeps_history_and_frees_phone(self):
+        cid = self.c.post("/api/customers/", {"phone": "901112233", "full_name": "Ali", "consent": True},
+                          format="json").data["id"]
+        self.assertEqual(self.c.post(f"/api/customers/{cid}/anonymize/").status_code, 403)
+        r = self.owner_c.post(f"/api/customers/{cid}/anonymize/")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["full_name"], "")
+        self.assertIsNotNone(r.data["anonymized_at"])
+        self.assertTrue(Customer.objects.filter(pk=cid).exists())
+        self.assertEqual(self.c.get("/api/customers/?phone=901112233").data["count"], 0)
+        self.assertEqual(self.owner_c.patch(f"/api/customers/{cid}/", {"full_name": "X"}, format="json").status_code, 400)
+        # Telefon bo'shadi: mijoz qayta rozilik bilan yangidan qo'shilishi mumkin.
+        r = self.c.post("/api/customers/", {"phone": "901112233", "consent": True}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)

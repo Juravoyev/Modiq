@@ -21,7 +21,7 @@ export function CustomerForm({ customer, groups, initialPhone = "", onSaved, onC
   const { isManager } = useAuth();
   const [form, setForm] = useState({
     phone: customer?.phone ?? initialPhone, full_name: customer?.full_name ?? "", note: customer?.note ?? "",
-    group: customer?.group ? String(customer.group) : "",
+    group: customer?.group ? String(customer.group) : "", consent: Boolean(customer?.consent_at),
   });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +34,7 @@ export function CustomerForm({ customer, groups, initialPhone = "", onSaved, onC
     setError(null);
     setFields({});
     const body: Record<string, unknown> = { phone: form.phone, full_name: form.full_name, note: form.note };
+    if (form.consent && !customer?.consent_at) body.consent = true;
     if (isManager) body.group = form.group ? Number(form.group) : null;
     try {
       const saved = await api<Customer>(customer ? `/customers/${customer.id}/` : "/customers/", {
@@ -43,6 +44,21 @@ export function CustomerForm({ customer, groups, initialPhone = "", onSaved, onC
     } catch (err) {
       setError((err as Error).message);
       if (err instanceof ApiError) setFields(err.fields);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function anonymize() {
+    if (!customer || !window.confirm(
+      "Mijozning ismi va telefon raqami butunlay o'chiriladi (mijoz so'roviga ko'ra). Xaridlar tarixi hisobot uchun nomsiz holda qoladi. Davom etasizmi?",
+    )) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await api<Customer>(`/customers/${customer.id}/anonymize/`, { method: "POST" }));
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -72,9 +88,24 @@ export function CustomerForm({ customer, groups, initialPhone = "", onSaved, onC
           <input className="input" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
         </Field>
       </div>
+      <div className="field">
+        <label className="row gap-2">
+          <input type="checkbox" checked={form.consent} required={!customer} disabled={Boolean(customer?.consent_at)}
+                 onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
+          {customer?.consent_at
+            ? `Mijoz ma'lumotlarini saqlashga rozilik bergan (${dateTime(customer.consent_at)})`
+            : "Mijoz telefon raqami va ismini bonus va chegirmalar uchun saqlashga og'zaki rozilik berdi"}
+        </label>
+        {fields.consent && <span className="field-error" role="alert">{fields.consent}</span>}
+      </div>
       <div className="row">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>Bekor qilish</button>
         <button className="btn btn-primary" disabled={busy}>{busy ? "Saqlanmoqda..." : "Saqlash"}</button>
+        {customer && isManager && (
+          <button type="button" className="btn btn-danger ml-auto" disabled={busy} onClick={anonymize}>
+            Ma'lumotlarini o'chirish
+          </button>
+        )}
       </div>
     </form>
   );
@@ -237,7 +268,9 @@ export function CustomersPage() {
               <tbody>
                 {list.data.results.map((c) => (
                   <tr key={c.id}>
-                    <td><b>{c.full_name || "—"}</b><div className="muted num">{c.phone}</div></td>
+                    <td>{c.anonymized_at
+                      ? <span className="muted">O'chirilgan mijoz</span>
+                      : <><b>{c.full_name || "—"}</b><div className="muted num">{c.phone}</div></>}</td>
                     <td><GroupBadge name={c.group_name} percent={c.discount_percent} /></td>
                     <td className="right num">
                       <div>{money(c.total_spent)}</div>
@@ -249,7 +282,7 @@ export function CustomersPage() {
                       </button>
                       {Number(c.bonus_pending) > 0 && <div className="muted">+{money(c.bonus_pending)} kutilmoqda</div>}
                     </td>
-                    <td><button className="btn btn-secondary btn-sm" onClick={() => { setEditing(c); setMessage(null); }} aria-label="Tahrirlash" title="Tahrirlash"><Icon name="pencil" size={15} /></button></td>
+                    <td>{!c.anonymized_at && <button className="btn btn-secondary btn-sm" onClick={() => { setEditing(c); setMessage(null); }} aria-label="Tahrirlash" title="Tahrirlash"><Icon name="pencil" size={15} /></button>}</td>
                   </tr>
                 ))}
               </tbody>

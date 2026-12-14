@@ -19,6 +19,7 @@ import { RecommendationsPage } from "./pages/RecommendationsPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ReturnsPage } from "./pages/ReturnsPage";
 import { SalesPage } from "./pages/SalesPage";
+import { OfertaPage, PrivacyPage } from "./pages/LegalPages";
 import { StaffPage } from "./pages/StaffPage";
 import { StockPage } from "./pages/StockPage";
 import { TransfersPage } from "./pages/TransfersPage";
@@ -41,6 +42,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/oferta" element={<OfertaPage />} />
+          <Route path="/maxfiylik" element={<PrivacyPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<PosPage />} />
             <Route path="dashboard" element={<RequireManager><DashboardPage /></RequireManager>} />

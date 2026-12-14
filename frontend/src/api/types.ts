@@ -277,6 +277,8 @@ export interface Customer {
   total_spent: string;
   bonus_available: string;
   bonus_pending: string;
+  consent_at: string | null;
+  anonymized_at: string | null;
 }
 
 export interface BonusTransaction {

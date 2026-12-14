@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Icon } from "../components/Icon";
 import { navFor } from "../components/Layout";
 import { PageHeader } from "../components/ui";
+import { LegalFooter } from "./LegalPages";
 
 /** Telefonda pastki menyuga sig'magan bo'limlar. */
 export function MorePage() {
@@ -21,6 +22,7 @@ export function MorePage() {
       </div>
       <div className="muted">{me?.full_name || me?.phone}</div>
       <div><button className="btn btn-secondary" onClick={logout}>Chiqish</button></div>
+      <LegalFooter />
     </div>
   );
 }

@@ -15,7 +15,7 @@ interface AuthState {
   reloadMe: () => Promise<void>;
   setBranchId: (id: number) => void;
   login: (phone: string, password: string) => Promise<void>;
-  register: (data: { phone: string; password: string; full_name: string; business_name: string }) => Promise<void>;
+  register: (data: { phone: string; password: string; full_name: string; business_name: string; accept_terms: boolean }) => Promise<void>;
   logout: () => void;
 }
 
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMe(await api<Me>("/auth/me/"));
   }, []);
 
-  const register = useCallback(async (data: { phone: string; password: string; full_name: string; business_name: string }) => {
+  const register = useCallback(async (data: { phone: string; password: string; full_name: string; business_name: string; accept_terms: boolean }) => {
     await api("/auth/register/", { method: "POST", body: data, auth: false });
     await login(data.phone, data.password);
   }, [login]);

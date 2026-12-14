@@ -1,21 +1,19 @@
-MIT License
+Modiq — mulkiy dasturiy ta'minot (proprietary software)
 
-Copyright (c) 2026 Shams
+Copyright (c) 2026 Jabborov Oxunjon va Juravoyev Shams. Barcha huquqlar himoyalangan.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Ushbu dastur kodi, "Modiq" nomi, logotipi, interfeys dizayni va hujjatlari mualliflarning
+intellektual mulki hisoblanadi ("Mualliflik huquqi va turdosh huquqlar to'g'risida"gi
+O'zbekiston Respublikasi Qonuni).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Mualliflarning yozma ruxsatisiz:
+  - kodni yoki uning bir qismini nusxalash, o'zgartirish, tarqatish va sotish;
+  - dasturni tijoriy maqsadda ishga tushirish yoki boshqalarga xizmat sifatida taqdim etish;
+  - "Modiq" nomi va logotipidan foydalanish
+taqiqlanadi.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Kodni o'qish va o'quv maqsadida ko'rib chiqishga ruxsat beriladi.
+
+Dasturda foydalanilgan ochiq kodli kutubxonalar o'z litsenziyalari asosida ishlatiladi,
+ro'yxati: docs/THIRD_PARTY_LICENSES.md

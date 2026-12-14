@@ -1,6 +1,7 @@
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -27,10 +28,16 @@ class RegisterSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     business_name = serializers.CharField(max_length=150)
     branch_name = serializers.CharField(max_length=150, required=False, default="Asosiy do'kon")
+    accept_terms = serializers.BooleanField(write_only=True, help_text="Ommaviy oferta va maxfiylik siyosatiga rozilik")
 
     def validate_phone(self, value):
         if User.objects.filter(phone=value).exists():
             raise serializers.ValidationError("Bu telefon raqami allaqachon ro'yxatdan o'tgan.")
+        return value
+
+    def validate_accept_terms(self, value):
+        if not value:
+            raise serializers.ValidationError("Ro'yxatdan o'tish uchun foydalanish shartlariga rozilik kerak.")
         return value
 
     def validate(self, attrs):
@@ -45,7 +52,9 @@ class RegisterSerializer(serializers.Serializer):
         user = User.objects.create_user(
             phone=validated["phone"], password=validated["password"], full_name=validated.get("full_name", "")
         )
-        business = Business.objects.create(name=validated["business_name"], phone=validated["phone"])
+        business = Business.objects.create(
+            name=validated["business_name"], phone=validated["phone"], terms_accepted_at=timezone.now()
+        )
         Branch.objects.create(business=business, name=validated["branch_name"])
         Membership.objects.create(user=user, business=business, role=Membership.Role.OWNER)
         return user

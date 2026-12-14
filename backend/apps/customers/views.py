@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework import permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
 from apps.common.permissions import IsBusinessMember, IsManagerOrReadOnly
@@ -72,6 +73,20 @@ class CustomerViewSet(BusinessScopedViewSet):
             except DjangoValidationError:
                 qs = qs.none()
         return qs
+
+    @action(detail=True, methods=["post"])
+    def anonymize(self, request, pk=None):
+        """Mijoz so'rovi bilan uning ismi va telefonini o'chiradi. Savdolar va bonus jurnali qoladi."""
+        if not request.membership.is_manager:
+            raise PermissionDenied("Mijoz ma'lumotlarini o'chirish uchun menejer yoki do'kon egasi huquqi kerak.")
+        customer = self.get_object()
+        if not customer.anonymized_at:
+            customer.phone = f"del-{customer.pk}"
+            customer.full_name = ""
+            customer.note = ""
+            customer.anonymized_at = timezone.now()
+            customer.save(update_fields=["phone", "full_name", "note", "anonymized_at", "updated_at"])
+        return Response(self.get_serializer(self.get_queryset().get(pk=customer.pk)).data)
 
     @action(detail=True, methods=["get"])
     def bonus(self, request, pk=None):

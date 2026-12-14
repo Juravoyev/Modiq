@@ -54,6 +54,8 @@ class Business(TimeStampedModel):
     address = models.CharField(max_length=255, blank=True)
     currency = models.CharField(max_length=3, default="UZS")
     is_active = models.BooleanField(default=True)
+    # Ommaviy oferta va maxfiylik siyosatiga rozilik vaqti (ro'yxatdan o'tishda belgilanadi).
+    terms_accepted_at = models.DateTimeField("Shartlarga rozilik vaqti", null=True, blank=True)
 
     def __str__(self):
         return self.name

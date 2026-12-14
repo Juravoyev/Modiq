@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.fields import BusinessScopedPKField
@@ -39,11 +40,15 @@ class CustomerSerializer(serializers.ModelSerializer):
                                                help_text="Hozir ishlatish mumkin bo'lgan bonus")
     bonus_pending = serializers.DecimalField(max_digits=16, decimal_places=2, read_only=True, default=0,
                                              help_text="24 soatdan keyin ishlatiladigan bonus")
+    consent = serializers.BooleanField(write_only=True, required=False,
+                                       help_text="Mijoz shaxsiy ma'lumotlarini saqlashga rozi")
 
     class Meta:
         model = Customer
         fields = ["id", "phone", "full_name", "group", "group_name", "discount_percent", "note", "created_at",
-                  "purchases_count", "total_spent", "bonus_available", "bonus_pending"]
+                  "purchases_count", "total_spent", "bonus_available", "bonus_pending", "consent",
+                  "consent_at", "anonymized_at"]
+        read_only_fields = ["consent_at", "anonymized_at"]
 
     def validate_phone(self, value):
         try:
@@ -64,6 +69,17 @@ class CustomerSerializer(serializers.ModelSerializer):
         if group != current and not membership.is_manager:
             raise serializers.ValidationError("Imtiyoz toifasini faqat egasi yoki menejer belgilaydi.")
         return group
+
+
+    def validate(self, attrs):
+        if self.instance and self.instance.anonymized_at:
+            raise serializers.ValidationError("Bu mijoz ma'lumotlari o'chirilgan, uni tahrirlab bo'lmaydi.")
+        consent = attrs.pop("consent", None)
+        if not self.instance and not consent:
+            raise serializers.ValidationError({"consent": "Mijozning shaxsiy ma'lumotlarini saqlash uchun uning roziligi kerak."})
+        if consent and not (self.instance and self.instance.consent_at):
+            attrs["consent_at"] = timezone.now()
+        return attrs
 
 
 class BonusTransactionSerializer(serializers.ModelSerializer):

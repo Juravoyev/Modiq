@@ -243,7 +243,16 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .auth-brand-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
 .auth-brand-list .icon { color: #5fd3a8; margin-top: 1px; }
 .auth-brand-foot { color: #9dbfb1; font-size: 13px; }
-.auth-main { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.auth-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: 32px 20px; }
+.terms-check { align-items: flex-start; flex-wrap: nowrap; font-size: 14px; }
+.terms-check input { margin-top: 3px; }
+.legal-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 13px; text-align: center; }
+.legal-page { max-width: 760px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: var(--space-4); }
+.legal-page h2 { font-size: 17px; margin-top: 8px; }
+.legal-page ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.legal-page p { line-height: 1.6; margin: 0; }
+.legal-logo { font-weight: 700; font-size: 18px; color: inherit; text-decoration: none; }
+.ml-auto { margin-left: auto; }
 .auth-card { width: 100%; max-width: 380px; gap: var(--space-4); }
 .auth-card form { gap: var(--space-4); }
 .auth-card h1 { font-size: 28px; }

@@ -40,9 +40,12 @@ Muhim qoidalar:
         "title": "Mijoz qo'shish", "subtitle": "Kassada yoki «Mijozlar» bo'limida",
         "body": """Kassada (eng tez yo'l):
 1. Savatdagi «Mijoz telefoni» maydoniga raqamni yozing (masalan, 90 123 45 67) va «Topish»ni bosing.
-2. Mijoz topilmasa, «+ Yangi mijoz» tugmasi chiqadi. Ismini yozib «Saqlash»ni bosing — mijoz savdoga biriktiriladi.
+2. Mijoz topilmasa, «+ Yangi mijoz» tugmasi chiqadi. Ismini yozing, mijozdan rozilik so'rab belgini qo'ying va «Saqlash»ni bosing — mijoz savdoga biriktiriladi.
 
-«Mijozlar» bo'limida: «+ Yangi mijoz» → telefon, ism, izoh → «Saqlash».
+«Mijozlar» bo'limida: «+ Yangi mijoz» → telefon, ism, izoh → rozilik belgisi → «Saqlash».
+
+Rozilik belgisi majburiy: qonun bo'yicha xaridorning telefon va ismini faqat uning roziligi bilan saqlash mumkin.
+Mijoz o'z ma'lumotlarini o'chirishni so'rasa: egasi yoki menejer «Mijozlar»da mijozni tahrirlashni ochib, «Ma'lumotlarini o'chirish»ni bosadi. Ism va telefon o'chadi, xaridlar tarixi nomsiz qoladi.
 
 Imtiyoz toifasini (VIP, Doimiy mijoz va h.k.) faqat egasi yoki menejer belgilaydi. Sotuvchi mijozning ismi va izohini o'zgartira oladi.""",
     },

@@ -198,8 +198,23 @@ Migratsiyalar backend qayta ishga tushganda avtomatik bajariladi. Ma'lumotlar (`
 
 ## 9. Zaxira nusxa (backup)
 
+`scripts/backup.sh` bazani va rasmlarni `~/backups` ga saqlaydi, 14 kundan eskilarini o'chiradi.
+Har kuni soat 03:00 da avtomatik ishlashi uchun (`crontab -e`):
+
+```bash
+0 3 * * * $HOME/Modiq/scripts/backup.sh >> $HOME/backups/backup.log 2>&1
+```
+
+Qo'lda bir martalik nusxa:
+
 ```bash
 dc exec -T db pg_dump -U modiq modiq | gzip > modiq-$(date +%F).sql.gz
+```
+
+Server diski buzilsa nusxalar ham yo'qoladi, shuning uchun haftada bir marta oxirgi nusxani kompyuterga ko'chiring:
+
+```bash
+scp -i ~/.ssh/modiq_ec2 ubuntu@modiq.dehqon-ota.uz:backups/modiq-*.sql.gz .
 ```
 
 Tiklash:

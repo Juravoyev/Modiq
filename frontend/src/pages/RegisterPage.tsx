@@ -8,14 +8,14 @@ import { ErrorBox, Field, PasswordInput } from "../components/ui";
 
 export function RegisterPage() {
   const { me, register } = useAuth();
-  const [form, setForm] = useState({ business_name: "", full_name: "", phone: "+998 ", password: "" });
+  const [form, setForm] = useState({ business_name: "", full_name: "", phone: "+998 ", password: "", accept_terms: false });
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   if (me) return <Navigate to="/" replace />;
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (k: "business_name" | "full_name" | "phone" | "password") => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
   async function submit(e: FormEvent) {
@@ -51,6 +51,17 @@ export function RegisterPage() {
           <PasswordInput className={fields.password ? "invalid" : ""} value={form.password}
                  onChange={set("password")} autoComplete="new-password" minLength={8} required />
         </Field>
+        <div className="field">
+          <label className="row gap-2 terms-check">
+            <input type="checkbox" checked={form.accept_terms} required
+                   onChange={(e) => setForm({ ...form, accept_terms: e.target.checked })} />
+            <span>
+              <Link to="/oferta" target="_blank">Foydalanish shartlari (ommaviy oferta)</Link> va{" "}
+              <Link to="/maxfiylik" target="_blank">maxfiylik siyosati</Link> bilan tanishdim va roziman
+            </span>
+          </label>
+          {fields.accept_terms && <span className="field-error" role="alert">{fields.accept_terms}</span>}
+        </div>
         <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? "Yaratilmoqda..." : "Do'konni yaratish"}</button>
         <p className="muted center">
           Hisobingiz bormi? <Link to="/login">Kirish</Link>

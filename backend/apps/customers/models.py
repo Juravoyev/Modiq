@@ -34,6 +34,10 @@ class Customer(BusinessOwnedModel):
     # Bo'sh — oddiy mijoz (imtiyozsiz). Toifani faqat egasi yoki menejer o'zgartiradi.
     group = models.ForeignKey(CustomerGroup, null=True, blank=True, on_delete=models.PROTECT, related_name="customers")
     note = models.CharField(max_length=255, blank=True)
+    # Shaxsga doir ma'lumotlarni saqlashga mijoz roziligi (ZRU-547). Yangi mijoz faqat rozilik bilan qo'shiladi.
+    consent_at = models.DateTimeField("Rozilik vaqti", null=True, blank=True)
+    # Mijoz so'rovi bilan ismi va telefoni o'chirilgan; savdo tarixi hisobotlar uchun qoladi.
+    anonymized_at = models.DateTimeField("Anonimlashtirilgan vaqt", null=True, blank=True)
 
     class Meta:
         constraints = [
